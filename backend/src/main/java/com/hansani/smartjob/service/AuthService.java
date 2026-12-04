@@ -37,4 +37,9 @@ public class AuthService {
                 user.getRole()
         );
     }
+    public User getUserByEmail(String email) {
+    return userRepository.findByEmail(email)
+            .orElseThrow(() ->
+                    new RuntimeException("User not found"));
+}
 }

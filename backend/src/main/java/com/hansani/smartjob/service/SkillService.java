@@ -78,28 +78,24 @@ public class SkillService {
                 .findByStudentId(student.getId());
     }
 
-    public void removeSkill(
-            String email,
-            Long skillId) {
+    
+    public void removeSkill(String email, Long studentSkillId) {
 
         Student student = studentRepository
-                .findByUserEmail(email)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Student profile not found"));
+            .findByUserEmail(email)
+            .orElseThrow(() ->
+                    new RuntimeException("Student profile not found"));
 
-        if (!studentSkillRepository
-                .existsByStudentIdAndSkillId(
-                        student.getId(),
-                        skillId)) {
+        StudentSkill studentSkill = studentSkillRepository
+            .findById(studentSkillId)
+            .orElseThrow(() ->
+                    new RuntimeException("Student skill not found"));
 
-            throw new RuntimeException(
-                    "Skill not found");
-        }
-
-        studentSkillRepository
-                .deleteByStudentIdAndSkillId(
-                        student.getId(),
-                        skillId);
+        if (!studentSkill.getStudent().getId().equals(student.getId())) {
+        throw new RuntimeException("You are not authorized to delete this skill");
     }
+
+    studentSkillRepository.delete(studentSkill);
+}
+
 }

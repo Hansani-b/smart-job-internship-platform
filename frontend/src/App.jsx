@@ -3,13 +3,28 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
+
 import StudentDashboard from './pages/student/StudentDashboard.jsx'
-import CompanyDashboard from './pages/company/CompanyDashboard.jsx'
-import AdminDashboard from './pages/admin/AdminDashboard.jsx'
 import StudentProfile from './pages/student/StudentProfile.jsx'
 import JobSearch from './pages/student/JobSearch.jsx'
 import JobDetails from './pages/student/JobDetailsPage.jsx'
 import MyApplications from './pages/student/MyApplications.jsx'
+import Skills from './pages/student/Skills.jsx'
+import Projects from './pages/student/Projects.jsx'
+
+import CompanyDashboard from './pages/company/CompanyDashboard.jsx'
+import PostJob from './pages/company/PostJob.jsx'
+import ManageJobs from './pages/company/ManageJobs.jsx'
+import ViewApplications from './pages/company/ViewApplications.jsx'
+
+import AdminDashboard from './pages/admin/AdminDashboard.jsx'
+import ManageUsers from './pages/admin/ManageUsers.jsx'
+
+import StudentLayout from './components/layout/StudentLayout.jsx'
+import CompanyLayout from './components/layout/CompanyLayout.jsx'
+import AdminLayout from './components/layout/AdminLayout.jsx'
+
+import ProtectedRoute from './components/ProtectedRoute.jsx'
 
 function Home() {
   return <Navigate to="/login" replace />
@@ -23,40 +38,36 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
-      <Route
-        path="/student/dashboard"
-        element={<StudentDashboard />}
-      />
+      {/* Student Routes */}
+      <Route element={<ProtectedRoute allowedRoles={['STUDENT']} />}>
+        <Route path="/student" element={<StudentLayout />}>
+          <Route path="dashboard" element={<StudentDashboard />} />
+          <Route path="profile" element={<StudentProfile />} />
+          <Route path="skills" element={<Skills />} />
+          <Route path="jobs" element={<JobSearch />} />
+          <Route path="jobs/:jobId" element={<JobDetails />} />
+          <Route path="applications" element={<MyApplications />} />
+          <Route path="projects" element={<Projects />} />
+        </Route>
+      </Route>
 
-      <Route
-        path="/student/profile"
-        element={<StudentProfile />}
-      />
+      {/* Company Routes */}
+      <Route element={<ProtectedRoute allowedRoles={['COMPANY']} />}>
+        <Route path="/company" element={<CompanyLayout />}>
+          <Route path="dashboard" element={<CompanyDashboard />} />
+          <Route path="jobs/post" element={<PostJob />} />
+          <Route path="jobs" element={<ManageJobs />} />
+          <Route path="applications" element={<ViewApplications />} />
+        </Route>
+      </Route>
 
-      <Route
-        path="/student/applications"
-        element={<MyApplications />}
-      />
-
-      <Route
-        path="/student/jobs"
-        element={<JobSearch />}
-      />
-
-      <Route
-        path="/student/jobs/:jobId"
-        element={<JobDetails />}
-      />
-
-      <Route
-        path="/company/dashboard"
-        element={<CompanyDashboard />}
-      />
-
-      <Route
-        path="/admin/dashboard"
-        element={<AdminDashboard />}
-      />
+      {/* Admin Routes */}
+      <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="users" element={<ManageUsers />} />
+        </Route>
+      </Route>
     </Routes>
   )
 }

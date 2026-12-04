@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.hansani.smartjob.service.AuthService;
+import com.hansani.smartjob.entity.User;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -18,23 +19,31 @@ public class AuthController {
         this.authService = authService;
     }
 
-    @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+  @PostMapping("/login")
+public ResponseEntity<?> login(@RequestBody LoginRequest request) {
 
-        try {
-            String token = authService.login(
-                    request.getEmail(),
-                    request.getPassword()
-            );
+    try {
+        String token = authService.login(
+                request.getEmail(),
+                request.getPassword()
+        );
 
-            return ResponseEntity.ok(token);
+        User user = authService.getUserByEmail(request.getEmail());
 
-        } catch (RuntimeException e) {
-            return ResponseEntity
-                    .status(401)
-                    .body(e.getMessage());
-        }
+        return ResponseEntity.ok(
+                java.util.Map.of(
+                "token", token,
+                "email", user.getEmail(),
+                "role", user.getRole()
+                )
+        );
+
+    } catch (RuntimeException e) {
+        return ResponseEntity
+                .status(401)
+                .body(e.getMessage());
     }
+}
 
     public static class LoginRequest {
 

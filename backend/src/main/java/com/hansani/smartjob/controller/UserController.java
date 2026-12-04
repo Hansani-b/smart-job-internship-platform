@@ -24,16 +24,29 @@ public class UserController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody User user) {
 
+        if (user.getEmail() == null || user.getEmail().isBlank()
+                || user.getPassword() == null || user.getPassword().isBlank()) {
+            return ResponseEntity
+                    .badRequest()
+                    .body("Email and password are required");
+        }
+
         if (userService.emailExists(user.getEmail())) {
             return ResponseEntity
                     .status(HttpStatus.CONFLICT)
                     .body("Email already exists");
         }
 
-        // Always assign STUDENT role for public registration
-        user.setRole("STUDENT");
+        String requestedRole = user.getRole();
 
-        // New accounts are active by default
+        if (requestedRole == null ||
+                (!requestedRole.equals("STUDENT") &&
+                 !requestedRole.equals("COMPANY"))) {
+            return ResponseEntity
+                    .badRequest()
+                    .body("Invalid account type");
+        }
+
         user.setActive(true);
 
         User savedUser = userService.saveUser(user);
