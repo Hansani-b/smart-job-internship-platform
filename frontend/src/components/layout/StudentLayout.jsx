@@ -8,7 +8,8 @@ import {
   BriefcaseBusiness,
   LogOut,
   Code2,
-  FolderKanban
+  FolderKanban,
+  Award
 } from 'lucide-react'
 
 function StudentLayout() {
@@ -45,6 +46,11 @@ function StudentLayout() {
       path: '/student/projects',
       icon: FolderKanban,
     },
+    {
+      name: 'My Certificates',
+      path: '/student/certificates',
+      icon: Award,
+},
   ]
 
   const handleLogout = () => {
