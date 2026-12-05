@@ -19,16 +19,18 @@ function StudentDashboard() {
   const [completedItems, setCompletedItems] = useState([])
   const [loading, setLoading] = useState(true)
 
-  const stats = [
-    { title: 'Available Jobs', value: '120', icon: Briefcase },
-    { title: 'Applications', value: '08', icon: FileText },
-    { title: 'Interviews', value: '03', icon: GraduationCap },
-  ]
+  const [stats, setStats] = useState([
+    { title: 'Available Jobs', value: 0, icon: Briefcase },
+    { title: 'Applications', value: 0, icon: FileText },
+    { title: 'Interviews', value: 0, icon: GraduationCap },
+  ])
 
   useEffect(() => {
     fetchProfileCompletion()
+    fetchDashboardStats()
   }, [])
 
+  // Profile Completion
   const fetchProfileCompletion = async () => {
     try {
       const [profileRes, skillsRes, projectsRes, certificatesRes] =
@@ -84,37 +86,73 @@ function StudentDashboard() {
     }
   }
 
+  // Dashboard Statistics
+  const fetchDashboardStats = async () => {
+    try {
+      // Get published jobs and student's applications
+      const [jobsRes, applicationsRes] = await Promise.all([
+        api.get('/jobs/published'),
+        api.get('/applications/my'),
+      ])
+
+      const jobs = Array.isArray(jobsRes.data) ? jobsRes.data : []
+      const applications = Array.isArray(applicationsRes.data)
+        ? applicationsRes.data
+        : []
+
+      // Check interviews for each application
+      const interviewResults = await Promise.allSettled(
+        applications.map((application) =>
+          api.get(`/interviews/application/${application.id}`)
+        )
+      )
+
+      const interviewsCount = interviewResults.filter(
+        (result) =>
+          result.status === 'fulfilled' &&
+          result.value.status >= 200 &&
+          result.value.status < 300
+      ).length
+
+      // Log unexpected interview errors (404 means no interview)
+      interviewResults.forEach((result) => {
+        if (
+          result.status === 'rejected' &&
+          result.reason?.response?.status !== 404
+        ) {
+          console.error('Unable to fetch an interview:', result.reason)
+        }
+      })
+
+      setStats([
+        {
+          title: 'Available Jobs',
+          value: jobs.length,
+          icon: Briefcase,
+        },
+        {
+          title: 'Applications',
+          value: applications.length,
+          icon: FileText,
+        },
+        {
+          title: 'Interviews',
+          value: interviewsCount,
+          icon: GraduationCap,
+        },
+      ])
+    } catch (error) {
+      console.error('Unable to fetch dashboard statistics:', error)
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-slate-100 flex">
+    
+  <div className="min-h-screen bg-slate-100">
+    
 
       {/* Sidebar */}
-      <aside className="w-64 bg-slate-900 text-white p-6 hidden md:block">
-        <h1 className="text-xl font-bold mb-10">
-          Smart<span className="text-blue-400">Jobs</span>
-        </h1>
-
-        <nav className="space-y-4">
-          <a href="#" className="flex items-center gap-3 bg-blue-600 p-3 rounded-lg">
-            <LayoutDashboard size={20} />
-            Dashboard
-          </a>
-
-          <a href="#" className="flex items-center gap-3 p-3 hover:bg-slate-800 rounded-lg">
-            <Search size={20} />
-            Find Jobs
-          </a>
-
-          <a href="#" className="flex items-center gap-3 p-3 hover:bg-slate-800 rounded-lg">
-            <FileText size={20} />
-            My Applications
-          </a>
-
-          <a href="#" className="flex items-center gap-3 p-3 hover:bg-slate-800 rounded-lg">
-            <User size={20} />
-            My Profile
-          </a>
-        </nav>
-      </aside>
+      
 
       {/* Main Content */}
       <main className="flex-1 p-6 md:p-10">
@@ -203,7 +241,7 @@ function StudentDashboard() {
                   <div>
                     <p className="text-slate-500 text-sm">{stat.title}</p>
                     <h3 className="text-3xl font-bold text-slate-800 mt-2">
-                      {stat.value}
+                      {String(stat.value).padStart(2, '0')}
                     </h3>
                   </div>
 
