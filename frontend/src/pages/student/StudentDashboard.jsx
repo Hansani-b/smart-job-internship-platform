@@ -1,4 +1,5 @@
 
+import { useEffect, useState } from 'react'
 import {
   LayoutDashboard,
   Search,
@@ -7,14 +8,81 @@ import {
   Bell,
   Briefcase,
   GraduationCap,
+  CheckCircle,
+  Circle,
 } from 'lucide-react'
+import api from '../../services/api'
+import { Link } from 'react-router-dom'
 
 function StudentDashboard() {
+  const [completion, setCompletion] = useState(0)
+  const [completedItems, setCompletedItems] = useState([])
+  const [loading, setLoading] = useState(true)
+
   const stats = [
     { title: 'Available Jobs', value: '120', icon: Briefcase },
     { title: 'Applications', value: '08', icon: FileText },
     { title: 'Interviews', value: '03', icon: GraduationCap },
   ]
+
+  useEffect(() => {
+    fetchProfileCompletion()
+  }, [])
+
+  const fetchProfileCompletion = async () => {
+    try {
+      const [profileRes, skillsRes, projectsRes, certificatesRes] =
+        await Promise.all([
+          api.get('/students/me'),
+          api.get('/students/skills'),
+          api.get('/students/projects'),
+          api.get('/students/certificates'),
+        ])
+
+      const profile = profileRes.data
+      const skills = skillsRes.data || []
+      const projects = projectsRes.data || []
+      const certificates = certificatesRes.data || []
+
+      const checks = [
+        {
+          label: 'Personal Information',
+          path: '/student/profile',
+          completed: Boolean(
+            profile?.fullName &&
+            profile?.phone &&
+            profile?.university &&
+            profile?.degree &&
+            profile?.graduationYear
+          ),
+        },
+        {
+          label: 'Skills',
+          path: '/student/skills',
+          completed: skills.length > 0,
+        },
+        {
+          label: 'Projects',
+          path: '/student/projects',
+          completed: projects.length > 0,
+        },
+        {
+          label: 'Certificates',
+          path: '/student/certificates',
+          completed: certificates.length > 0,
+        },
+      ]
+
+      const completed = checks.filter((item) => item.completed).length
+
+      setCompletedItems(checks)
+      setCompletion(Math.round((completed / checks.length) * 100))
+    } catch (error) {
+      console.error('Unable to calculate profile completion:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-slate-100 flex">
@@ -75,6 +143,53 @@ function StudentDashboard() {
           <p className="text-blue-100">
             Explore opportunities and find your dream internship.
           </p>
+        </div>
+
+        {/* Profile Completion */}
+        <div className="bg-white rounded-2xl shadow-sm p-6 mb-8">
+          <div className="flex justify-between items-center mb-4">
+            <div>
+              <h3 className="text-xl font-bold text-slate-800">
+                Profile Completion
+              </h3>
+              <p className="text-slate-500 text-sm mt-1">
+                Complete your profile to improve your internship opportunities.
+              </p>
+            </div>
+
+            <span className="text-2xl font-bold text-blue-600">
+              {loading ? '...' : `${completion}%`}
+            </span>
+          </div>
+
+          <div className="w-full bg-slate-200 rounded-full h-3 mb-5">
+            <div
+              className="bg-blue-600 h-3 rounded-full transition-all duration-500"
+              style={{ width: `${completion}%` }}
+            />
+          </div>
+
+          {!loading && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {completedItems.map((item) => (
+                <Link
+                  to={item.path}
+                  key={item.label}
+                  className="flex items-center gap-3 text-sm p-3 rounded-lg hover:bg-slate-100 transition"
+                >
+                  {item.completed ? (
+                    <CheckCircle size={19} className="text-green-600" />
+                  ) : (
+                    <Circle size={19} className="text-slate-400" />
+                  )}
+
+                  <span className={item.completed ? 'text-slate-700' : 'text-slate-500'}>
+                    {item.label}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Statistics */}
