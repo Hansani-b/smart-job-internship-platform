@@ -1,7 +1,12 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BriefcaseBusiness, Mail, Lock, ArrowRight } from 'lucide-react'
+import {
+  BriefcaseBusiness,
+  Mail,
+  Lock,
+  ArrowRight,
+} from 'lucide-react'
 import api from '../../services/api'
 
 function Login() {
@@ -14,34 +19,56 @@ function Login() {
 
   const handleLogin = async (e) => {
     e.preventDefault()
+
     setError('')
     setLoading(true)
 
     try {
+      // Login request
       const response = await api.post('/auth/login', {
-        email,
+        email: email.trim(),
         password,
       })
 
-      const { token, role, email: userEmail } = response.data
+      const {
+        token,
+        role,
+        email: userEmail,
+      } = response.data
 
+      // Validate login response
+      if (!token || !role || !userEmail) {
+        throw new Error('Invalid login response from server.')
+      }
+
+      // Check user role
+      const dashboardRoutes = {
+        STUDENT: '/student/dashboard',
+        COMPANY: '/company/dashboard',
+        ADMIN: '/admin/dashboard',
+      }
+
+      const dashboard = dashboardRoutes[role]
+
+      if (!dashboard) {
+        throw new Error('Invalid user role.')
+      }
+
+      // Save authentication details
       localStorage.setItem('token', token)
       localStorage.setItem('email', userEmail)
       localStorage.setItem('role', role)
 
-      if (role === 'STUDENT') {
-        navigate('/student/dashboard')
-      } else if (role === 'COMPANY') {
-        navigate('/company/dashboard')
-      } else if (role === 'ADMIN') {
-        navigate('/admin/dashboard')
-      } else {
-        setError('Invalid user role.')
-      }
+      // Navigate to dashboard
+      navigate(dashboard, { replace: true })
 
     } catch (err) {
+      console.error('Login error:', err)
+
       setError(
-        err.response?.data || 'Login failed. Please try again.'
+        typeof err.response?.data === 'string'
+          ? err.response.data
+          : err.message || 'Login failed. Please try again.'
       )
     } finally {
       setLoading(false)
@@ -53,6 +80,7 @@ function Login() {
 
       {/* Background Decorations */}
       <div className="absolute -top-24 -left-20 w-80 h-80 bg-blue-200/40 rounded-full blur-3xl" />
+
       <div className="absolute -bottom-24 -right-20 w-96 h-96 bg-indigo-200/40 rounded-full blur-3xl" />
 
       {/* Login Card */}
@@ -61,13 +89,18 @@ function Login() {
         {/* Logo */}
         <div className="flex justify-center mb-7">
           <div className="flex items-center gap-3">
+
             <div className="bg-blue-600 p-3 rounded-xl shadow-lg shadow-blue-600/20">
-              <BriefcaseBusiness size={27} className="text-white" />
+              <BriefcaseBusiness
+                size={27}
+                className="text-white"
+              />
             </div>
 
             <h1 className="text-2xl font-bold text-slate-800">
               Smart<span className="text-blue-600">Job</span>
             </h1>
+
           </div>
         </div>
 
@@ -82,7 +115,7 @@ function Login() {
           </p>
         </div>
 
-        {/* Form */}
+        {/* Login Form */}
         <form onSubmit={handleLogin} className="space-y-5">
 
           {/* Email */}
@@ -103,6 +136,7 @@ function Login() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
                 required
+                autoComplete="email"
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-12 pr-4 py-3.5 text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
               />
             </div>
@@ -126,17 +160,16 @@ function Login() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
                 required
+                autoComplete="current-password"
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-12 pr-4 py-3.5 text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
               />
             </div>
           </div>
 
-          {/* Error */}
+          {/* Error Message */}
           {error && (
             <p className="bg-red-50 border border-red-200 text-red-600 text-sm text-center p-3 rounded-lg">
-              {typeof error === 'string'
-                ? error
-                : 'Login failed. Please check your details.'}
+              {error}
             </p>
           )}
 
@@ -147,6 +180,7 @@ function Login() {
             className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-blue-600/20 transition duration-200"
           >
             {loading ? 'Logging in...' : 'Login to Account'}
+
             {!loading && <ArrowRight size={19} />}
           </button>
 
@@ -156,6 +190,7 @@ function Login() {
         <div className="text-center mt-8 pt-6 border-t border-slate-100">
           <p className="text-sm text-slate-500">
             Don't have an account?{' '}
+
             <Link
               to="/register"
               className="text-blue-600 font-bold hover:text-blue-700 hover:underline"

@@ -1,5 +1,6 @@
 
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+
 import {
   LayoutDashboard,
   Search,
@@ -9,7 +10,8 @@ import {
   LogOut,
   Code2,
   FolderKanban,
-  Award
+  Award,
+  Bell,
 } from 'lucide-react'
 
 function StudentLayout() {
@@ -50,7 +52,12 @@ function StudentLayout() {
       name: 'My Certificates',
       path: '/student/certificates',
       icon: Award,
-},
+    },
+    {
+      name: 'Notifications',
+      path: '/student/notifications',
+      icon: Bell,
+    },
   ]
 
   const handleLogout = () => {
@@ -64,11 +71,16 @@ function StudentLayout() {
   return (
     <div className="min-h-screen bg-slate-100 md:flex">
 
+      {/* Sidebar */}
       <aside className="w-full md:w-64 bg-white border-r border-slate-200 p-6">
 
+        {/* Logo */}
         <div className="flex items-center gap-3 mb-10">
           <div className="bg-blue-600 p-2 rounded-lg">
-            <BriefcaseBusiness className="text-white" size={22} />
+            <BriefcaseBusiness
+              className="text-white"
+              size={22}
+            />
           </div>
 
           <h1 className="text-xl font-bold text-slate-800">
@@ -76,10 +88,12 @@ function StudentLayout() {
           </h1>
         </div>
 
+        {/* Menu Title */}
         <p className="text-xs font-semibold text-slate-400 uppercase mb-4">
           Student Menu
         </p>
 
+        {/* Navigation */}
         <nav className="space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon
@@ -103,6 +117,7 @@ function StudentLayout() {
           })}
         </nav>
 
+        {/* Logout */}
         <div className="mt-10 border-t pt-5">
           <button
             onClick={handleLogout}
@@ -115,6 +130,7 @@ function StudentLayout() {
 
       </aside>
 
+      {/* Page Content */}
       <main className="flex-1 min-w-0">
         <Outlet />
       </main>
