@@ -1,3 +1,4 @@
+
 package com.hansani.smartjob.service;
 
 import java.util.List;
@@ -29,10 +30,7 @@ public class JobService {
                         new RuntimeException("Company profile not found"));
 
         job.setCompany(company);
-
-        if (job.getStatus() == null) {
-            job.setStatus("PENDING_APPROVAL");
-        }
+        job.setStatus("PENDING_APPROVAL");
 
         return jobRepository.save(job);
     }
@@ -54,6 +52,45 @@ public class JobService {
         return jobRepository.findById(id);
     }
 
+    // ADMIN: Get pending approval jobs
+    public List<Job> getPendingJobs() {
+        return jobRepository.findByStatus("PENDING_APPROVAL");
+    }
+
+    // ADMIN: Approve job
+    public Job approveJob(Long jobId) {
+
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() ->
+                        new RuntimeException("Job not found"));
+
+        if (!"PENDING_APPROVAL".equals(job.getStatus())) {
+            throw new RuntimeException(
+                    "Only pending jobs can be approved");
+        }
+
+        job.setStatus("PUBLISHED");
+
+        return jobRepository.save(job);
+    }
+
+    // ADMIN: Reject job
+    public Job rejectJob(Long jobId) {
+
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() ->
+                        new RuntimeException("Job not found"));
+
+        if (!"PENDING_APPROVAL".equals(job.getStatus())) {
+            throw new RuntimeException(
+                    "Only pending jobs can be rejected");
+        }
+
+        job.setStatus("REJECTED");
+
+        return jobRepository.save(job);
+    }
+
     public Job updateJob(String email, Long jobId, Job updatedJob) {
 
         Company company = companyRepository.findByUserEmail(email)
@@ -66,8 +103,7 @@ public class JobService {
 
         if (!existingJob.getCompany().getId().equals(company.getId())) {
             throw new RuntimeException(
-                    "You are not allowed to update this job"
-            );
+                    "You are not allowed to update this job");
         }
 
         existingJob.setTitle(updatedJob.getTitle());
@@ -92,8 +128,7 @@ public class JobService {
 
         if (!existingJob.getCompany().getId().equals(company.getId())) {
             throw new RuntimeException(
-                    "You are not allowed to delete this job"
-            );
+                    "You are not allowed to delete this job");
         }
 
         jobRepository.delete(existingJob);

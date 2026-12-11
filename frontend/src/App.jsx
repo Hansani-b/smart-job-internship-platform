@@ -13,6 +13,7 @@ import Skills from './pages/student/Skills.jsx'
 import Projects from './pages/student/Projects.jsx'
 import Certificates from './pages/student/Certificates.jsx'
 import Notifications from './pages/student/Notifications.jsx'
+import Interviews from './pages/student/Interviews.jsx'
 
 import CompanyDashboard from './pages/company/CompanyDashboard.jsx'
 import PostJob from './pages/company/PostJob.jsx'
@@ -52,6 +53,7 @@ function App() {
           <Route path="projects" element={<Projects />} />
           <Route path="certificates" element={<Certificates />} />
           <Route path="notifications" element={<Notifications />} />
+          <Route path="interviews" element={<Interviews />} />
         </Route>
       </Route>
 

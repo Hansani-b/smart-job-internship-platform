@@ -5,6 +5,8 @@ import {
   Users,
   LogOut,
   ShieldCheck,
+  Building2,
+  BriefcaseBusiness,
 } from 'lucide-react'
 
 function AdminLayout() {
@@ -21,19 +23,27 @@ function AdminLayout() {
       path: '/admin/users',
       icon: Users,
     },
+    {
+      name: 'Companies',
+      path: '/admin/companies',
+      icon: Building2,
+    },
+    {
+      name: 'Job Posts',
+      path: '/admin/jobs',
+      icon: BriefcaseBusiness,
+    },
   ]
 
   const handleLogout = () => {
     localStorage.removeItem('token')
     localStorage.removeItem('email')
     localStorage.removeItem('role')
-
     navigate('/login', { replace: true })
   }
 
   return (
     <div className="min-h-screen bg-slate-100 md:flex">
-
       <aside className="w-full md:w-64 bg-white border-r border-slate-200 p-6">
 
         <div className="flex items-center gap-3 mb-10">
@@ -88,7 +98,6 @@ function AdminLayout() {
       <main className="flex-1 min-w-0">
         <Outlet />
       </main>
-
     </div>
   )
 }

@@ -12,6 +12,7 @@ import {
   FolderKanban,
   Award,
   Bell,
+  CalendarDays,
 } from 'lucide-react'
 
 function StudentLayout() {
@@ -58,6 +59,11 @@ function StudentLayout() {
       path: '/student/notifications',
       icon: Bell,
     },
+    {
+      name: 'Interviews',
+      path: '/student/interviews',
+      icon: CalendarDays,
+    },
   ]
 
   const handleLogout = () => {
@@ -72,11 +78,11 @@ function StudentLayout() {
     <div className="min-h-screen bg-slate-100 md:flex">
 
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-white border-r border-slate-200 p-6">
+      <aside className="w-full border-r border-slate-200 bg-white p-6 md:w-64">
 
         {/* Logo */}
-        <div className="flex items-center gap-3 mb-10">
-          <div className="bg-blue-600 p-2 rounded-lg">
+        <div className="mb-10 flex items-center gap-3">
+          <div className="rounded-lg bg-blue-600 p-2">
             <BriefcaseBusiness
               className="text-white"
               size={22}
@@ -89,7 +95,7 @@ function StudentLayout() {
         </div>
 
         {/* Menu Title */}
-        <p className="text-xs font-semibold text-slate-400 uppercase mb-4">
+        <p className="mb-4 text-xs font-semibold uppercase text-slate-400">
           Student Menu
         </p>
 
@@ -103,7 +109,7 @@ function StudentLayout() {
                 key={item.name}
                 to={item.path}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition ${
+                  `flex items-center gap-3 rounded-lg px-4 py-3 font-medium transition ${
                     isActive
                       ? 'bg-blue-600 text-white'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -121,7 +127,7 @@ function StudentLayout() {
         <div className="mt-10 border-t pt-5">
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg w-full"
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-red-600 hover:bg-red-50"
           >
             <LogOut size={20} />
             Logout
@@ -131,7 +137,7 @@ function StudentLayout() {
       </aside>
 
       {/* Page Content */}
-      <main className="flex-1 min-w-0">
+      <main className="min-w-0 flex-1">
         <Outlet />
       </main>
 
