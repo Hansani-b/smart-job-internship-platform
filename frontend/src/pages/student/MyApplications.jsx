@@ -47,21 +47,23 @@ function MyApplications() {
   }, [])
 
   // Format application date
-  const formatDate = (date) => {
-    if (!date) return 'Date not available'
+  
+const formatDate = (date) => {
+  if (!date) return 'Not available'
 
-    const parsedDate = new Date(date)
+  const parsedDate = new Date(date)
 
-    if (Number.isNaN(parsedDate.getTime())) {
-      return date
-    }
-
-    return parsedDate.toLocaleDateString('en-US', {
-      year: 'short',
-      month: 'short',
-      day: '2-digit',
-    })
+  if (Number.isNaN(parsedDate.getTime())) {
+    return 'Not available'
   }
+
+  return parsedDate.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
 
   // Normalize status values
   const getStatus = (status) => {

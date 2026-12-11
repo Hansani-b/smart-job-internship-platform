@@ -22,6 +22,7 @@ import ViewApplications from './pages/company/ViewApplications.jsx'
 
 import AdminDashboard from './pages/admin/AdminDashboard.jsx'
 import ManageUsers from './pages/admin/ManageUsers.jsx'
+import AdminJobPosts from './pages/admin/AdminJobPosts'
 
 import StudentLayout from './components/layout/StudentLayout.jsx'
 import CompanyLayout from './components/layout/CompanyLayout.jsx'
@@ -72,6 +73,7 @@ function App() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="users" element={<ManageUsers />} />
+          <Route path="jobs" element={<AdminJobPosts />} />
         </Route>
       </Route>
     </Routes>
